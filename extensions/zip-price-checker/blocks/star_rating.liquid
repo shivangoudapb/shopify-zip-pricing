@@ -1,0 +1,72 @@
+<div class="zip-price-checker">
+  <label for="zip-code">
+    <strong>Enter ZIP Code</strong>
+  </label>
+
+  <input
+    id="zip-code"
+    type="text"
+    placeholder="e.g. 75028"
+    style="display:block;margin-top:8px;margin-bottom:8px;padding:8px;width:220px;"
+  >
+
+  <button
+    id="check-price-btn"
+    type="button"
+    style="padding:8px 16px;cursor:pointer;"
+  >
+    Check Price
+  </button>
+
+  <div id="price-result" style="margin-top:12px;font-weight:bold;"></div>
+</div>
+
+<script>
+(function () {
+  const setup = () => {
+    const button = document.getElementById("check-price-btn");
+
+    if (!button || button.dataset.bound) return;
+
+    button.dataset.bound = "true";
+
+    button.addEventListener("click", async () => {
+      const zipCode = document.getElementById("zip-code").value;
+      const result = document.getElementById("price-result");
+
+      result.innerText = "Loading...";
+
+      try {
+        const response = await fetch("http://127.0.0.1:8000/price", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            productId: "{{ product.id }}",
+            zipCode: zipCode
+          })
+        });
+
+        const data = await response.json();
+
+        result.innerText = `Price for your area: $${data.price}`;
+      } catch (err) {
+        console.error(err);
+        result.innerText = "Unable to fetch price";
+      }
+    });
+  };
+
+  document.addEventListener("DOMContentLoaded", setup);
+  setTimeout(setup, 1000);
+})();
+</script>
+
+{% schema %}
+{
+  "name": "ZIP Price Checker",
+  "target": "section",
+  "settings": []
+}
+{% endschema %}
